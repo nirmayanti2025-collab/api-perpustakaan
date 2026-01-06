@@ -3,63 +3,49 @@
 namespace App\Http\Controllers;
 
 use App\Models\Member;
+use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 
 class MemberController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        return response()->json(Member::all());
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'member_code' => 'required|unique:members',
+            'name' => 'required'
+        ]);
+
+        $member = Member::create($request->all());
+
+        ActivityLog::create([
+            'user_id' => auth()->id(),
+            'activity' => 'Tambah anggota'
+        ]);
+
+        return response()->json($member, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Member $member)
+    public function show($id)
     {
-        //
+        return response()->json(Member::findOrFail($id));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Member $member)
+    public function update(Request $request, $id)
     {
-        //
+        $member = Member::findOrFail($id);
+        $member->update($request->all());
+
+        return response()->json($member);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Member $member)
+    public function destroy($id)
     {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Member $member)
-    {
-        //
+        Member::destroy($id);
+        return response()->json(['message' => 'Anggota dihapus']);
     }
 }
